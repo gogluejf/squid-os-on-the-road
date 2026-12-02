@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Companion</title>
+<style>
+:root {
+  --bg-a-top: #231924;
+  --bg-a-bot: #251b26;
+  --bg-b-top: #1e1420;
+  --bg-b-bot: #231924;
+  --title: #f4e8e0;
+  --dim: #a89aa2;
+  --gold: #f0c040;
+  --orange: #f08912;
+  --green: #40d880;
+  --red: #e04050;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  background: linear-gradient(180deg, var(--bg-a-top), var(--bg-a-bot));
+  color: var(--title);
+  font-family: "Segoe UI", "Inter", "Cantarell", system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  padding: 20px 16px;
+  padding-top: 14px;
+  padding-bottom: 110px;
+}
+
+/* Top bars — stacked: presentation progress over slide budget */
+.top-bars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+}
+.bar-row {
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  transition: width 0.2s linear, background-color 0.5s;
+}
+
+/* Header */
+.header {
+  margin-bottom: 20px;
+  padding-top: 12px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid rgba(240,192,64,0.2);
+}
+.status-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.status-cell {
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  padding: 8px 4px;
+}
+.status-cell.good { background: rgba(64, 216, 128, 0.10); }
+.status-cell.warn { background: rgba(232, 185, 61, 0.12); }
+.status-cell.bad  { background: rgba(224, 64, 80, 0.14); }
+.status-value {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--title);
+  line-height: 1.2;
+}
+.status-value.good { color: var(--green); }
+.status-value.warn { color: #e8b93d; }
+.status-value.bad { color: var(--red); }
+.status-key {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+.slide-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--title);
+  line-height: 1.3;
+}
+
+/* Section labels */
+.section-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  margin-top: 20px;
+}
+.section-label.notes { color: var(--gold); }
+.section-label.demos { color: var(--orange); }
+
+/* Note cards */
+.note-card {
+  background: rgba(240,192,64,0.06);
+  border-left: 4px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--title);
+}
+
+/* Demo cards */
+.demo-card {
+  background: rgba(240,137,18,0.06);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.demo-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--orange);
+  margin-bottom: 8px;
+}
+.demo-prompt {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dim);
+  padding: 4px 0;
+  padding-left: 20px;
+  position: relative;
+}
+.demo-prompt::before {
+  content: attr(data-n) ".";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.no-demo {
+  font-size: 16px;
+  color: var(--dim);
+  font-style: italic;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+/* Bottom bar — slide budget timer */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(30,20,32,0.95);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 12px 16px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 100;
+}
+.timer-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.timer-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  background: var(--green);
+  transition: width 0.2s linear, background-color 0.5s;
+}
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.slide-indicator {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dim);
+}
+.slide-timer {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* Voice button — sponge-style gold outline avatar, bottom-right above the
+   nav bar. Hold to talk: touchstart → /voice/start, touchend → /voice/stop. */
+.voice-fab {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(23,24,31,0.97);
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(240,192,64,0.12), 0 4px 18px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 110;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.1s, box-shadow 0.2s, border-color 0.2s;
+}
+.voice-fab img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.voice-fab.recording {
+  transform: translateX(-50%) scale(1.06);
+}
+.voice-fab.recording {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 6px rgba(240,137,18,0.25), 0 0 24px rgba(240,137,18,0.5);
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+@keyframes voice-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(240,137,18,0.25), 0 0 24px rgba(240,137,18,0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(240,137,18,0.35), 0 0 34px rgba(240,137,18,0.7); }
+}
+/* Reveal arrows flank the voice button; slide Prev/Next remain separate. */
+.step-btn {
+  position: fixed;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  width: 46px; height: 46px; border-radius: 50%;
+  background: rgba(23,24,31,0.97);
+  border: 1.5px solid rgba(240,192,64,0.55);
+  color: var(--gold); display: flex;
+  align-items: center; justify-content: center;
+  z-index: 110; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  box-shadow: 0 0 0 3px rgba(240,192,64,0.1), 0 4px 14px rgba(0,0,0,0.45);
+  transition: transform 0.1s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.step-btn:active {
+  background: rgba(240,192,64,0.18);
+  transform: scale(0.95);
+  box-shadow: 0 0 0 5px rgba(240,192,64,0.22), 0 0 18px rgba(240,192,64,0.45);
+}
+.step-btn svg { width: 20px; height: 20px; fill: none;
+  stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.step-btn.prev { left: calc(50% - 104px); }
+.step-btn.next { left: calc(50% + 58px); }
+/* Slide-skip buttons (<< / >>) flank the step buttons on the outer edges. */
+.skip-btn {
+  position: fixed;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(23,24,31,0.97);
+  border: 1.5px solid rgba(168,154,162,0.5);
+  color: var(--dim); display: flex;
+  align-items: center; justify-content: center;
+  z-index: 110; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  box-shadow: 0 0 0 3px rgba(168,154,162,0.08), 0 4px 14px rgba(0,0,0,0.45);
+  transition: transform 0.1s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.skip-btn:active {
+  background: rgba(168,154,162,0.18);
+  transform: scale(0.95);
+  box-shadow: 0 0 0 5px rgba(168,154,162,0.2), 0 0 18px rgba(168,154,162,0.4);
+}
+.skip-btn svg { width: 20px; height: 20px; fill: none;
+  stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.skip-btn.prev { left: calc(50% - 168px); }
+.skip-btn.next { left: calc(50% + 126px); }
+</style>
+</head>
+<body>
+<!-- Top bars: presentation progress over slide budget -->
+<div class="top-bars">
+  <div class="bar-row"><div class="bar-fill" id="pres-fill"></div></div>
+  <div class="bar-row"><div class="bar-fill" id="slide-fill"></div></div>
+</div>
+
+<div class="header">
+  <div class="status-row">
+    <div class="status-cell">
+      <span class="status-value" id="c-slide">—/—</span>
+      <span class="status-key">Slide</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-value" id="c-slide-sec"></span>
+      <span class="status-key">Slide time</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-value" id="c-total"></span>
+      <span class="status-key">Total</span>
+    </div>
+  </div>
+  <div class="slide-title" id="stitle">Loading…</div>
+</div>
+<div id="notes-section" style="display:none">
+  <div class="section-label notes">Notes</div>
+  <div id="notes-list"></div>
+</div>
+<div id="demos-section">
+  <div class="section-label demos">Demos</div>
+  <div id="demos-list"></div>
+</div>
+
+<button class="skip-btn prev" id="skip-prev" onclick="skipSlide(-1)" aria-label="Previous slide" title="Previous slide (skip fragments)">
+  <svg viewBox="0 0 24 24"><path d="M18 18l-6-6 6-6"/><path d="M12 18l-6-6 6-6"/></svg>
+</button>
+<button class="step-btn prev" id="step-prev" onclick="step(-1)" aria-label="Previous step" title="Previous step">
+  <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+</button>
+<button class="step-btn next" id="step-next" onclick="step(1)" aria-label="Next step" title="Next step">
+  <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+</button>
+<button class="skip-btn next" id="skip-next" onclick="skipSlide(1)" aria-label="Next slide" title="Next slide (skip fragments)">
+  <svg viewBox="0 0 24 24"><path d="M6 18l6-6-6-6"/><path d="M12 18l6-6-6-6"/></svg>
+</button>
+<!-- Voice FAB — hold to talk (sponge-style gold outline avatar) -->
+<button class="voice-fab" id="voice-btn" aria-label="Hold to talk">
+  <img src="images/squid-mark.png" alt="squid">
+</button>
+
+<!-- Bottom bar — slide budget timer -->
+<div class="bottom-bar">
+  <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+  <div class="nav-row">
+    <span class="slide-indicator" id="indicator">—</span>
+    <span class="slide-timer" id="slide-timer"></span>
+  </div>
+</div>
+
+<script>
+const SLIDES = [{"n": 1, "title": "Going down the Local AI Rabbit Hole", "notes": ["Welcome, I'm [name]", "Today: how I went from cloud-dependent to running frontier-level AI on my desk", "\u25b6 1. mouse-paint \"hello\" \u2014 the OS paints with your cursor"], "demos": [{"name": "Mouse paint hello", "prompts": ["use the mouse and write \"Hello\" \"Gen AI\" \"MTL\" on 3 lines with the squid logo after"]}]}, {"n": 2, "title": "My Background", "notes": ["Tech Advisor, Former CTO, Builder, Entrepreneur, OSS Enthusiast", "QR \u2192 LinkedIn if you want to connect after"], "demos": []}, {"n": 3, "title": "I left my CTO role \u2026to explore AI full time", "notes": ["Left to explore AI full time", "Not a hobby \u2014 this is the job now"], "demos": []}, {"n": 4, "title": "My Motivation for Local AI", "notes": ["Love OSS, hate vendor lock-in", "Find labs irresponsible (data, pricing, availability)", "Agenda: My Journey \u2192 Why Local AI \u2192 Superpowerize your OS"], "demos": []}, {"n": 5, "title": "Token Inflation", "notes": ["Vibe Code generate Slop Code, context keeps growing", "Models keep growing, Labs buy more hardware", "The cycle: bigger model \u2192 more tokens \u2192 more cost \u2192 need bigger GPU", "This chart shows the spiral"], "demos": []}, {"n": 6, "title": "Why We Love Coding So Much", "notes": ["Dopamine hit every time code works", "It's tangible feedback \u2014 instant reward loop"], "demos": []}, {"n": 7, "title": "Why Vibe Coding Is Addictive", "notes": ["You prompt, it builds, you feel like a wizard", "But... you're waiting 40 seconds per response", "That wait kills the flow state"], "demos": []}, {"n": 8, "title": "Once Local, There Is No Way Back", "notes": ["Ferrari vs bus analogy", "~200 tok/s local vs 70 tok/s cloud", "The dopamine loop only works if the car is fast"], "demos": []}, {"n": 9, "title": "Down the AI Rabbit Hole", "notes": ["Once you go local, you can't go back", "Every layer becomes interesting: quantization, scheduling, VRAM"], "demos": []}, {"n": 10, "title": "I Bought an RTX 5090", "notes": ["$2k card, 32GB VRAM", "Photo of the actual setup on my desk"], "demos": []}, {"n": 11, "title": "I Let Claude Build My AI Server", "notes": ["I didn't write this by hand \u2014 Claude did", "Meta: using cloud AI to build the tool that runs local AI"], "demos": []}, {"n": 12, "title": "So I Built Rig-Stack", "notes": ["Diagram: scheduler + inference server + model manager", "\u25b6 1. rig-stack status", "\u25b6 2. rig-stack help"], "demos": [{"name": "Rig status", "prompts": ["open a new terminal window and run this command in it: cd ~/src/rig-stack && ./cli/rig status", "in the same terminal window, run this command: ./cli/rig status --ninfer"]}]}, {"n": 13, "title": "I Cut the Cloud, Wired My Rig In", "notes": ["Goal: observe the inference", "Qwen was not so good in claude."], "demos": []}, {"n": 14, "title": "I Gave Tools, It Became Self-Aware", "notes": ["The agent can see its own file system", "It listed its own root folder \u2014 no prompt engineering, just tools"], "demos": []}, {"n": 15, "title": "I started experimenting", "notes": ["start to experiment what it could do at os level"], "demos": [{"name": "Find ski cat image", "prompts": ["find the ski cat image in my download folder and open it"]}, {"name": "Open Galaga game", "prompts": ["open my galaga game"]}]}, {"n": 16, "title": "I Replaced the Harness", "notes": ["The OS fixes its own config, restarts services", "Closed loop: AI operates the machine it runs on"], "demos": []}, {"n": 17, "title": "My AI Maintains My AI", "notes": ["Monitors GPU temp, restarts inference if it dies", "No human in the loop for routine ops"], "demos": []}, {"n": 18, "title": "Software AI Architecture Vision", "notes": ["Where this is heading: AI as OS citizen, not app", "Every process visible, every action auditable", "Conclusion of my journey \u2014 this is the vision I'm building toward"], "demos": []}, {"n": 19, "title": "I stopped renting my intelligence.", "notes": ["Transition into Why Local AI", "Cloud is leasing your brain \u2014 behavior changes, subscription $$, black box", "Local means you own the model, the hardware, the data", "The next section proves it's viable"], "demos": []}, {"n": 20, "title": "Local vs Cloud Trade-Offs", "notes": ["Local wins: models, concurrency, context, hardware $$", "Cloud wins: behavior changes, subscription $$, speed (sometimes), availability", "Honest comparison, not fanboy"], "demos": []}, {"n": 21, "title": "Limited by RAM and VRAM", "notes": ["Your model must fit in memory", "This chart shows how VRAM splits between weights + KV cache"], "demos": []}, {"n": 22, "title": "Quantization Makes It Fit", "notes": ["BF16 \u2192 NVFP4: half the size, minimal quality loss", "This is how 27B fits in 32GB alongside system RAM"], "demos": []}, {"n": 23, "title": "The Myth: \u201cLocal AI Is a Toy\u201d", "notes": ["\"Aug 14: Qwen 3.8 27B released \u2014 approximately as good as Fable 5\"", "WebDev: Fable 5 = 1629, GPT 5.6 = 1617, Qwen 27B = 1594", "35 elo apart is a coin flip \u2014 same skill tier", "\u25b6 1. open lmarena leaderboard live"], "demos": [{"name": "Open LM Arena website", "prompts": ["open a browser and go to https://lmarena.ai"]}]}, {"n": 24, "title": "Qwen 3.8 27B vs Large Models", "notes": ["Intelligence vs model size chart", "The curve flattens \u2014 27B gets you 90% of the way"], "demos": []}, {"n": 25, "title": "Performance and Latency", "notes": ["GPT 5.6: ~70 tok/s, ~8s TTFT", "Qwen 27B local: ~200 tok/s, ~150ms TTFT", "\u25b6 1. open skill-scope session"], "demos": [{"name": "Inspect chat analytics session", "prompts": ["open chat-analytics to the skill-scope session"]}]}, {"n": 26, "title": "How Long to Generate a QR Code?", "notes": ["\u25b6 1. QR with GPT 5.6 (wait...)", "\u25b6 2. QR with Qwen (instant)", "\u25b6 3. show stats"], "demos": [{"name": "QR code in squid", "prompts": ["generate a qr code for https://github.com/gogluejf/squid-os"]}, {"name": "Compare with cloud generation", "prompts": ["open a new terminal window and run this command in it: cd ~/src/rig-stack && claude --resume"]}]}, {"n": 27, "title": "\u26a1 Ninfer is a Beast!", "notes": ["From-scratch C++/CUDA inference engine, one RTX 5090", "~200 tok/s, 240k context, 2 max concurrency, ~150ms TTFT"], "demos": []}, {"n": 28, "title": "\ud83d\udca4 Where Hours Go", "notes": ["Chart: ChatGPT 5.6 = 1h 20m total (52% waiting!) vs Qwen 27B = 16m 34s (9% waiting)", "The killer stat: 42 minutes in queue vs 1.5 minutes", "For repetitive workloads, local eliminates the tax entirely"], "demos": []}, {"n": 29, "title": "RTX 5090 Price Trajectory", "notes": ["Price is inflating", "Sharp bust with the release of Qwen in August"], "demos": []}, {"n": 30, "title": "Alternatives to the RTX 5090", "notes": ["Mac M5: slower but larger unified memory", "RTX 5090: dense + fast (my pick)", "RTX 6000: very large context + 15% more speed"], "demos": []}, {"n": 31, "title": "Stop Prompting. Start Operating.", "notes": ["Transition into Batch 3", "We've shown why local AI is fast and powerful", "Now: what can you actually DO with it? Your OS becomes a superpower"], "demos": []}, {"n": 32, "title": "Sometimes Less Is More", "notes": ["Login filler expert vs foobar expert", "Smaller focused model beats generalist for narrow tasks"], "demos": []}, {"n": 33, "title": "Keeping the System Prompt Basic", "notes": ["Initial token count matters \u2014 every token is latency", "Lean prompt = faster first response"], "demos": []}, {"n": 34, "title": "Fewer Tools Are Better", "notes": ["5 tools: bash, read, write, edit, open", "\u25b6 1. open galaga with minimal toolset"], "demos": [{"name": "Inspect Squid OS Open Tool source code", "prompts": ["open the file ~/src/squid-os/internal/tools/os.go in VS Code at line 29 (the Execute function of the open tool)"]}]}, {"n": 35, "title": "Everything Is a Skill", "notes": ["Why Limiting to Plan \u2192 Code | Task ?", "Skill unload your prompt", "\u25b6 1. plan fibonacci with @skill:plan-generator + @skill:task-executor"], "demos": [{"name": "Build a plan for a fibonacci", "prompts": ["do a plan for coding a fibbonaci in javascript, do it in tmp"]}]}, {"n": 36, "title": "Your Dream Harness with 3 Skills", "notes": ["skill-builder, agent-builder, system-builder", "The meta-skills that build your entire harness", "\u25b6 1. hello-world skill", "\u25b6 2. trader agent YAML"], "demos": [{"name": "Build hello skill", "prompts": ["do a skill that say hello gen ai mtl"]}]}, {"n": 37, "title": "System-Builder", "notes": ["Flow diagram: spec \u2192 scaffold \u2192 test \u2192 ship", "The meta-skill that builds other systems"], "demos": []}, {"n": 38, "title": "Deterministic = Fast + Predictable", "notes": ["Tetris blocks: same input \u2192 same output every time", "\u25b6 1. build tetris", "\u25b6 2. alter block colors"], "demos": [{"name": "Code Tetris", "prompts": ["code a tetris game in html games"]}, {"name": "Build Tetris skill", "prompts": ["find my tetris game, make a skill that let define the piece palette ( we will use  game as a code as a template, we have a script that inject the colors base on a vibe the user ask ) and we generate a variation of the game in tmp and open it ( the skill will define the 7 colors piece and the background of the html page )"]}, {"name": "Invoke Tetris skill", "prompts": ["do a tetris game pinky girly", "do a tetris game army cammo"]}]}, {"n": 39, "title": "Can It Actually Code?", "notes": ["Proof it's not just a chatbot", "\u25b6 1. edit squid-os source live", "\u25b6 2. super mario plan", "\u25b6 3. open code in VS Code"], "demos": [{"name": "Add a Rainbow Squid Lego feature", "prompts": ["lets add a feature to squid-os, I want the rainbow spectrum color passing in each column of the squid art at fast pace doing christmas tree light effects, the col shift left so it sodes a rainbox effect ( insteaf of stady blue ) .. don't write test"]}, {"name": "Plan a Mario Bros level game", "prompts": ["plan the mario bros 1 game in my html game project, we must do the 1-1 level of mario, @skill:plan-generator do assumption if needed"]}]}, {"n": 40, "title": "Giving Eyes to Your OS", "notes": ["Screenshot windows, read screens, find elements", "\u25b6 1. banana webcam", "\u25b6 2. see yourself", "\u25b6 3. slice dopamine img", "\u25b6 4. find cat gallery", "\u25b6 5. analyze video"], "demos": [{"name": "Webcam photo description", "prompts": ["take a picture with the webcam, open it and tell me what you see in 10 words"]}, {"name": "Describe pasted image", "prompts": ["what do you see in that image ? [paste]"]}, {"name": "Inspect Squid OS window", "prompts": ["look at squid window, this is how you look like"]}, {"name": "Slice dopamine grid image", "prompts": ["find and slice the dopamine grid image into 3 rows, save them", "the third row cut off the brain, fix the crop", "update the sliced pictures, change the orange to pink on the slices"]}, {"name": "Generate cat picture gallery", "prompts": ["find 9 cat pictures on the computer, inspect that they are cats, render an html gallery and open"]}]}, {"n": 41, "title": "Extending Your OS", "notes": ["Right-click in Nautilus \u2192 AI actions", "\u25b6 1. nautilus right-click", "\u25b6 2. duplicate image", "\u25b6 3. split image"], "demos": [{"name": "Build Nautilus Manipulate Image script", "prompts": ["Add a right-click option in Nautilus using script called 'Manipulate Image'. When I pick it on a picture, it popup a prompt to ask me what I want to know about the image (with a sensible default like 'describe this in 2 words' so I can just hit enter or type anything else). Then it sends the image using /path/image plus my question to squid-os and opens the answer for me to read via @tool:open. Do something simple and Quick ( actually read the document mirego demo folder readme to save time )"]}]}, {"n": 42, "title": "Squid Is Self-Aware of Its Environment", "notes": ["Knows where settings are, what's running, what changed", "\u25b6 1. open settings", "\u25b6 2. show env locations"], "demos": [{"name": "Open settings", "prompts": ["open settings"]}, {"name": "Inspect current session", "prompts": ["start chat analytics show me the current session"]}]}, {"n": 43, "title": "Slide 43", "notes": ["Memory, skills, configs \u2014 all versioned", "Rollback is one command"], "demos": [{"name": "List all git projects", "prompts": ["tell me all projects I am working on, and also all other git projects you see"]}, {"name": "Switch to presentations project", "prompts": ["change directory to ~/Documents/presentations"]}, {"name": "Analyze presentations git history", "prompts": ["look to git history, tell how much time I put on deck, what is my workflow over days ? in very progressive simple phrase, not bull switch stats , present as md"]}]}, {"n": 44, "title": "Observability Is Mandatory", "notes": ["Context distribution chart: where your tokens actually go", "\u25b6 1. open fix-tokens session analytics"], "demos": [{"name": "Analyze session token distribution", "prompts": ["open chat analytics to the fix-tokens session"]}]}, {"n": 45, "title": "File Compaction", "notes": ["Long sessions bloat context \u2192 compact automatically", "\u25b6 1. open skill-scope session showing compaction"], "demos": [{"name": "Inspect session compaction", "prompts": ["open chat analytics to the skill-scope session"]}]}, {"n": 46, "title": "Slide 46", "notes": ["\"Local AI is\" (dim) then: Powerful \u00b7 Light-Speed Fast \u00b7 OS Superpowers \u00b7 Observable \u00b7 Fun! (gold)", "One line at a time, no title \u2014 the list IS the slide"], "demos": []}, {"n": 47, "title": "Stop Renting. Join the Rabbit Hole.", "notes": ["QR codes: Squid-OS repo, Rig-Stack repo, LinkedIn", "\"Go build your own rabbit hole\""], "demos": []}];
+const TOTAL_SLIDES = 47;
+const DURATION_SEC = 1800;
+let lastPos = -1;
+let slideSince = null;   // epoch seconds when we arrived on current slide
+let presStart = null;    // epoch seconds of first slide change
+
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+function render(n, since, start) {
+  const s = SLIDES[n - 1];
+  if (!s) return;
+  document.getElementById("stitle").textContent = s.title;
+  document.getElementById("indicator").textContent = n + " / " + TOTAL_SLIDES;
+  document.getElementById("c-slide").textContent = n;
+
+  slideSince = since ? since : Date.now() / 1000;
+  presStart = start ? start : null;
+  updateBars();
+
+  // Notes
+  const notesSection = document.getElementById("notes-section");
+  const notesList = document.getElementById("notes-list");
+  if (s.notes && s.notes.length) {
+    notesSection.style.display = "";
+    notesList.innerHTML = s.notes.map(x => `<div class="note-card">${x}</div>`).join("");
+  } else {
+    notesSection.style.display = "none";
+  }
+
+  // Demos
+  const demosList = document.getElementById("demos-list");
+  if (s.demos && s.demos.length) {
+    demosList.innerHTML = s.demos.map(d => {
+      const prompts = d.prompts.map((p, i) =>
+        `<div class="demo-prompt" data-n="${i+1}">${p}</div>`
+      ).join("");
+      return `<div class="demo-card"><div class="demo-name">${d.name}</div>${prompts}</div>`;
+    }).join("");
+  } else {
+    demosList.innerHTML = `<div class="no-demo">No demo here — just talk</div>`;
+  }
+}
+
+// Basic haptic feedback.
+let _vibrateWarned = false;
+function buzz(pattern) {
+  if (!navigator.vibrate) {
+    if (!_vibrateWarned) {
+      _vibrateWarned = true;
+      console.warn("companion: vibration not available in this browser/context");
+    }
+    return;
+  }
+  try { navigator.vibrate(pattern); } catch {}
+}
+
+// One nav verb for everything: POST /step <built-in function dir>. The server advances one
+// fragment and falls through to the next/prev slide at the edges. We then
+// poll /state until actual == target (confirmed) and reflect that on the
+// button: pending → ok (green) or fail (red). Buzz only on confirmation.
+let _navBusy = false;
+async function step(dir) {
+  if (_navBusy) return;
+  _navBusy = true;
+  buzz(15);  // immediate touch feedback on press
+  try {
+    const r = await fetch("/step", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({dir}) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    // No buzz here: the single ack buzz fires in poll() when the slide
+    // actually changes. Buzzing both would double-vibrate on every press.
+    const deadline = Date.now() + 1500;
+    while (Date.now() < deadline) {
+      await new Promise(res => setTimeout(res, 150));
+      const sr = await fetch("/state");
+      const d = await sr.json();
+      if (d.confirmed && d.actual && d.actual.slide === d.target.slide
+          && d.actual.frag === d.target.frag) {
+        return;
+      }
+    }
+    console.warn("step not confirmed within 1.5s");
+  } catch (e) {
+    console.error("Step failed:", e);
+  } finally {
+    _navBusy = false;
+  }
+}
+
+// Whole-slide skip: jump to current slide ±1 at frag 0 via /go. Reads the
+// live actual position first so it's immune to manual navigation in between.
+async function skipSlide(dir) {
+  if (_navBusy) return;
+  _navBusy = true;
+  buzz(15);
+  try {
+    const sr = await fetch("/state");
+    const st = await sr.json();
+    const cur = (st.actual || {}).slide || 1;
+    const total = st.total || TOTAL_SLIDES;
+    const target = cur + dir;
+    if (target < 1 || target > total) return;  // at an edge — do nothing
+    const r = await fetch("/go", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slide: target, frag: 0 }) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const deadline = Date.now() + 1500;
+    while (Date.now() < deadline) {
+      await new Promise(res => setTimeout(res, 150));
+      const pr = await fetch("/state");
+      const d = await pr.json();
+      if (d.confirmed && d.actual && d.actual.slide === d.target.slide
+          && d.actual.frag === d.target.frag) {
+        return;
+      }
+    }
+    console.warn("skip not confirmed within 1.5s");
+  } catch (e) {
+    console.error("Skip failed:", e);
+  } finally {
+    _navBusy = false;
+  }
+}
+
+// Voice — hold to talk. touchstart → /voice/start, touchend/cancel →
+// /voice/stop. Mouse fallback for desktop testing. The button shows a
+// pulsing orange ring while recording (polled from /voice/status).
+(function() {
+  const btn = document.getElementById("voice-btn");
+  let holding = false;
+
+  async function voiceCmd(action) {
+    try {
+      await fetch("/voice/" + action, { method: "POST" });
+    } catch(e) {}
+  }
+  function down(e) {
+    e.preventDefault();
+    if (holding) return;
+    holding = true;
+    buzz(20);
+    btn.classList.add("recording");
+    voiceCmd("start");
+  }
+  function up(e) {
+    e.preventDefault();
+    if (!holding) return;
+    holding = false;
+    buzz([20,40,20]);
+    btn.classList.remove("recording");
+    voiceCmd("stop");
+  }
+  btn.addEventListener("touchstart", down, { passive: false });
+  btn.addEventListener("touchend", up, { passive: false });
+  btn.addEventListener("touchcancel", up, { passive: false });
+  btn.addEventListener("mousedown", down);
+  window.addEventListener("mouseup", up);
+
+  // Keep the visual honest: if the gateway says we're recording (e.g. after
+  // a page reload mid-capture), mirror it.
+  setInterval(async () => {
+    try {
+      const r = await fetch("/voice/status");
+      const d = await r.json();
+      const rec = d.state === "recording" || d.state === "starting";
+      btn.classList.toggle("recording", rec || holding);
+    } catch(e) {}
+  }, 800);
+})();
+
+// Bars + status cells update every 200ms.
+// Top bar 1: presentation progress (elapsed / duration), pace-colored.
+// Top bar 2: per-slide dynamic budget (time on slide vs remaining/remaining).
+function updateBars() {
+  const now = Date.now() / 1000;
+  const curSlide = lastPos > 0 ? lastPos : 1;
+
+  const presFill = document.getElementById("pres-fill");
+  const slideFill = document.getElementById("slide-fill");
+  const cSlideSec = document.getElementById("c-slide-sec");
+  const cTotal = document.getElementById("c-total");
+
+  if (presStart) {
+    const elapsed = now - presStart;
+    const remainingTime = Math.max(DURATION_SEC - elapsed, 1);
+    const remainingSlides = Math.max(TOTAL_SLIDES - curSlide, 1);
+    const budget = remainingTime / remainingSlides;
+    const timeOnSlide = slideSince ? (now - slideSince) : 0;
+
+    // --- Presentation bar ---
+    const pct = Math.min((elapsed / DURATION_SEC) * 100, 100);
+    presFill.style.width = pct + "%";
+
+    // Pace check: where we are vs where the linear plan says we should be.
+    const slideFraction = Math.min(timeOnSlide / budget, 1);
+    const expectedProgress = (curSlide - 1 + slideFraction) / TOTAL_SLIDES;
+    const actualProgress = elapsed / DURATION_SEC;
+    const behind = actualProgress - expectedProgress;
+
+    let color = "var(--green)";
+    if (behind > 0.15) color = "var(--red)";
+    else if (behind > 0.05) color = "#e8b93d";
+    presFill.style.background = color;
+    cTotal.className = "status-value" + (color === "var(--red)" ? " bad" : color === "#e8b93d" ? " warn" : " good");
+    cTotal.closest(".status-cell").className = "status-cell " + (color === "var(--red)" ? "bad" : color === "#e8b93d" ? "warn" : "good");
+    cTotal.textContent = fmtClock(elapsed);
+
+    // --- Bottom slide budget bar ---
+    const botFill = document.getElementById("timer-fill");
+    const timerEl = document.getElementById("slide-timer");
+    const spct = Math.min((timeOnSlide / budget) * 100, 100);
+    botFill.style.width = spct + "%";
+    let scolor = "var(--green)";
+    if (timeOnSlide > budget * 0.85) scolor = "var(--red)";
+    else if (timeOnSlide > budget * 0.7) scolor = "#e8b93d";
+    botFill.style.background = scolor;
+    timerEl.style.color = scolor;
+    cSlideSec.className = "status-value" + (scolor === "var(--red)" ? " bad" : scolor === "#e8b93d" ? " warn" : " good");
+    cSlideSec.closest(".status-cell").className = "status-cell " + (scolor === "var(--red)" ? "bad" : scolor === "#e8b93d" ? "warn" : "good");
+    cSlideSec.textContent = Math.floor(timeOnSlide) + "s";
+    timerEl.textContent = Math.floor(timeOnSlide) + "s / ~" + Math.round(budget) + "s";
+  } else {
+    presFill.style.width = "0%";
+    slideFill.style.width = "0%";
+    [cTotal, cSlideSec].forEach(el => el.closest(".status-cell").className = "status-cell good");
+    document.getElementById("timer-fill").style.width = "0%";
+    cSlideSec.className = "status-value";
+    cTotal.className = "status-value";
+    [cTotal, cSlideSec].forEach(el => el.closest(".status-cell").className = "status-cell");
+    document.getElementById("slide-timer").style.color = "";
+    cSlideSec.textContent = "";
+    cTotal.textContent = "0:00";
+    document.getElementById("slide-timer").textContent = "";
+  }
+}
+setInterval(updateBars, 200);
+
+// Keyboard navigation: arrows = step, Shift+arrows = skip whole slide
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowRight") { e.shiftKey ? skipSlide(1) : step(1); }
+  if (e.key === "ArrowLeft")  { e.shiftKey ? skipSlide(-1) : step(-1); }
+});
+
+// Poll server — /state is the single source of truth.
+async function poll() {
+  try {
+    const r = await fetch("/state", {cache: "no-store"});
+    const d = await r.json();
+    const a = d.actual || {};
+    // Reset can change timestamps without changing the slide number.
+    slideSince = d.since || Date.now() / 1000;
+    presStart = d.start || null;
+    updateBars();
+    if (a.slide && a.slide !== lastPos) {
+      const previous = lastPos;
+      lastPos = a.slide;
+      render(lastPos, d.since, d.start);
+      if (previous > 0) {
+        console.log("companion: slide changed", previous, "→", a.slide);
+        buzz([25, 40, 25]);  // the single ack — covers press AND manual moves
+      }
+    }
+  } catch(e) {}
+  setTimeout(poll, 200);
+}
+poll();
+</script>
+</body>
+</html>

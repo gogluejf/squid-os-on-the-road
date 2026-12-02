@@ -237,6 +237,13 @@ h1 { font-size: clamp(2.1rem, 4.6vw, 3rem); font-weight: 700; line-height: 1.15;
   display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px;
   text-transform: uppercase; color: var(--orange-soft); margin-bottom: 12px;
 }
+.caption a, .promo-list a.inline-link { color: var(--gold); text-decoration: underline; }
+.caption a:hover, .promo-list a.inline-link:hover { color: var(--orange-soft); }
+.caption-note {
+  margin-top: 16px; padding: 12px 14px; background: rgba(255, 183, 3, 0.08);
+  border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0;
+  font-size: 0.95rem; line-height: 1.6; color: var(--text);
+}
 .caption p { font-size: 1.08rem; line-height: 1.7; color: var(--text); margin-bottom: 14px; }
 .caption p:last-child { margin-bottom: 0; }
 .caption .caption-sign { font-family: var(--mono); font-size: 0.85rem; color: var(--orange-soft); margin-top: 18px; }

@@ -136,6 +136,14 @@ h1 { font-size: clamp(2.1rem, 4.6vw, 3rem); font-weight: 700; line-height: 1.15;
   color: var(--orange-soft); margin-bottom: 8px;
 }
 .event .where { margin-top: 6px; font-size: 0.88rem; color: var(--text-dim); }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 11px; border-radius: 999px; line-height: 1;
+}
+.status-badge svg { flex-shrink: 0; }
+.status-badge.confirmed { color: #5fd38a; background: rgba(95,211,138,0.12); border: 1px solid rgba(95,211,138,0.35); }
+.status-badge.waiting { color: var(--gold); background: rgba(212,168,67,0.14); border: 1px solid rgba(212,168,67,0.4); }
 .event .msg { margin-top: 12px; font-size: 0.9rem; color: var(--text-dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .badge {
   display: inline-block; margin-top: 14px;
@@ -320,29 +328,37 @@ h1 { font-size: clamp(2.1rem, 4.6vw, 3rem); font-weight: 700; line-height: 1.15;
     <div class="comm-intro"><p>🎄 TechNoël is back! 🎄</p><p>Every year, the techno ecosystem in Montreal comes together to celebrate the end of the year as it should be: among founders, investors, builders, and friends, over a drink and in good spirits.</p><p>This year, we raise our glass for a good cause: all proceeds from the evening will be donated to Centraide, which supports hundreds of organizations helping people in situations of poverty and exclusion in Greater Montreal.</p><p>Your ticket is both a festive evening with the community and a real helping hand to those in need during the holiday season. ✨</p></div>
   </div>
   <div class="events-label up">Communities</div>
-  <div class="events"><a class="event" href="ai-collective.html">
+  <div class="events" style="margin-bottom:72px"><a class="event" href="ai-collective.html">
   <div class="top"><h3>AI Collective</h3><span class="date">Gauraang Malik</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="ai-ml-montreal.html">
   <div class="top"><h3>AI/ML Montréal</h3><span class="date">Jules Lambert</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="ai-practitioners.html">
   <div class="top"><h3>AI Practitioners</h3><span class="date">Abdoul Aziz Gaye</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="gen-ai-montreal.html">
   <div class="top"><h3>Gen AI Montréal</h3><span class="date">Farid Bellamache / Jean-Francois René</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="ai-tinkerers.html">
   <div class="top"><h3>AI Tinkerers</h3><span class="date">Ayrat Khayretdinov</span></div>
+  <span class="status-badge waiting" title="Waiting for response"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Waiting for response</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="girls-geek.html">
   <div class="top"><h3>Montréal Girl Geeks</h3><span class="date">Joëlle Irvine</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="ai-salon.html">
   <div class="top"><h3>AI Salon</h3><span class="date">Sylvain Carl / Nicholas Nadeau</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a><a class="event" href="terra-agentika.html">
   <div class="top"><h3>Terra Agentika</h3><span class="date">Francis Lacoste</span></div>
+  <span class="status-badge confirmed" title="Confirmed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Confirmed</span>
   <div class="where">Marketing material</div>
 </a></div>
 </div>
